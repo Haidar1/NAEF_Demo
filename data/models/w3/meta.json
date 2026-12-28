@@ -1,0 +1,44 @@
+{
+  "workload": "W3",
+  "dataset": "NaijaSenti-Hausa",
+  "seed": 1,
+  "epochs": 14,
+  "train_seconds": 18.8,
+  "dev_accuracy": 0.7235711617482257,
+  "numpy_test_accuracy": 0.7007354327739016,
+  "test": {
+    "full": {
+      "accuracy": 0.7007354327739016,
+      "macro_f1": 0.6988053310122563,
+      "n": 5303
+    },
+    "int8": {
+      "accuracy": 0.7011125777861588,
+      "macro_f1": 0.6991342924489251,
+      "n": 5303
+    },
+    "gate": {
+      "drop": -0.0003771450122571629,
+      "limit": 0.01,
+      "passed": true
+    }
+  },
+  "files": {
+    "full": {
+      "path": "data/models/w3/w3_full.onnx",
+      "sha256": "04830a461b94765651702a180332b0a0b612d8101cc77046a94f0654e0469196",
+      "mb": 3.245933
+    },
+    "int8": {
+      "path": "data/models/w3/w3_int8.onnx",
+      "sha256": "c46bbea6b05b1059bfac0074d2a8a946f2e492384a7ce919454ac2186e6c8a4c",
+      "mb": 0.81267
+    }
+  },
+  "data_sha256": {
+    "train": "0a125f4528d1ae86b112ec5d3d66312fcb154883a5a021c6ab913cd2ce877d87",
+    "dev": "6f895e66fb732b45fad926315841c41da8fc03dde2aef3a5386183bdcf15221b",
+    "test": "29b2193808935c459e323b4434f9d1e1968883eed273617f43510b7127a3fa0a"
+  },
+  "provenance": "measured"
+}

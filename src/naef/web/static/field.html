@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>NAEF field measurement</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f2f5f6;--card:#fff;--ink:#13242b;--mut:#5a6b73;--line:#d3dde1;--acc:#0b5d68;--bad:#b3261e;--ok:#1b7a3d}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a1e;--card:#16262c;--ink:#e6eef0;--mut:#93a8b0;--line:#2b4047;--acc:#59c3cf;--bad:#ff8a80;--ok:#6fd08c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}.w{max-width:520px;margin:0 auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+select,input,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{background:var(--acc);color:var(--card);border:0;font-weight:700;margin-top:10px}button.s{background:none;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.m{color:var(--mut);font-size:13px}.bad{color:var(--bad)}.ok{color:var(--ok)}table{width:100%;border-collapse:collapse}td{padding:3px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+</style></head><body><div class="w">
+<h1 style="font-size:22px;margin:6px 0">NAEF field measurement</h1>
+<p class="m">Measures your mobile network (delay, jitter, speed, dropped requests, outages) and sends it to the research server. No personal data or content is collected. It uses mobile data: about 1.5 MB per measurement, plus about 40 MB per day if outage watch is on.</p>
+<div class="c"><label for="city">City</label><select id="city"><option value="">Choose…</option><option>Kano</option><option>Abuja</option><option>Lagos</option></select>
+<label for="site">Site</label><select id="site"><option value="dense-urban">Dense urban (busy area)</option><option value="peri-urban">Peri-urban (outskirts)</option></select>
+<label for="op">Operator</label><select id="op"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select>
+<label><input type="checkbox" id="mob" style="width:auto"> Wi-Fi is OFF and I am on mobile data</label>
+<button id="one">Measure once</button><button class="s" id="camp">Start campaign mode (every 30 min + outage watch)</button><button class="s" id="stop" disabled>Stop</button>
+<p class="m">Campaign mode: keep this page open in the foreground with the screen on and the phone plugged in. Best with 7 to 11 p.m. included.</p></div>
+<div class="c" id="st">Ready.</div><div class="c" id="res" hidden></div><div class="c" id="rec" hidden></div>
+<p class="m">Method note: this page measures HTTP round trips, not ICMP ping. "Loss" is the share of requests that time out, which understates packet loss. The research team uses the Raspberry Pi probe as the reference for loss.</p>
+</div><script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let TOK=(location.hash.slice(1)||localStorage.getItem("ft")||"");if(location.hash){localStorage.setItem("ft",TOK);history.replaceState(null,"",location.pathname)}
+const H=()=>({"X-Field-Token":TOK});let busy=false,bytes=0,run=false,outs=[],sessStart=null,lastFlush=null,wl=null,timer=null,down=0;
+["city","site","op"].forEach(k=>{const v=localStorage.getItem("f_"+k);if(v)$(k).value=v;$(k).onchange=()=>localStorage.setItem("f_"+k,$(k).value)});
+const say=(t,c="")=>{$("st").className="c "+c;$("st").textContent=t};
+async function req(path,o={}){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),o.timeout||15000);try{return await fetch(path,{...o,headers:{...H(),...(o.headers||{})},cache:"no-store",signal:ctl.signal})}finally{clearTimeout(to)}}
+function ready(){if(!TOK){say("Open the link your researcher gave you (it contains the token).","bad");return false}if(!$("city").value){say("Choose your city first.","bad");return false}if(!$("mob").checked){say("Turn Wi-Fi off and tick the box: we need mobile-data measurements.","bad");return false}return true}
+function conn(){const c=navigator.connection&&navigator.connection.effectiveType;return c=="4g"?"4G":(c=="3g"||c=="2g"||c=="slow-2g")?"3G":"other"}
+async function pings(n=20){const r=[];let fail=0;for(let i=0;i<n;i++){const t=performance.now();try{const x=await req("/api/field/ping?c="+Math.random(),{timeout:3000});if(!x.ok)throw 0;if(i>0)r.push(performance.now()-t)}catch(e){fail++}bytes+=500;await sleep(150)}return{r,fail,n}}
+async function dl(){const t0=performance.now(),x=await req("/api/field/down?bytes=1000000&c="+Math.random(),{timeout:30000}),t1=performance.now(),b=(await x.arrayBuffer()).byteLength,t2=performance.now();bytes+=b;const dt=Math.max((t2-t1)/1000,(t2-t0)/1000*.5,.02);return b*8/dt/1e6}
+async function ul(rtt){const n=500000,a=new Uint8Array(n);for(let i=0;i<n;i+=65536)crypto.getRandomValues(a.subarray(i,Math.min(i+65536,n)));const t=performance.now();await req("/api/field/up",{method:"POST",body:a,headers:{"Content-Type":"application/octet-stream"},timeout:30000});bytes+=n;const dt=Math.max((performance.now()-t-rtt)/1000,.02);return n*8/dt/1e6}
+async function measure(){busy=true;try{return await measure_()}finally{busy=false}}
+async function measure_(){say("Measuring… keep this page open.");const p=await pings();const body={city:$("city").value,site_type:$("site").value,operator:$("op").value,connection_type:conn(),bytes_used:0};let out;
+ if(p.r.length<3||p.fail>=p.n*.8){Object.assign(body,{outage:true,loss_pct:100*p.fail/p.n});out="No connection: recorded as an outage sample."}
+ else{const rtt=p.r.reduce((a,b)=>a+b)/p.r.length,jit=p.r.slice(1).reduce((a,v,i)=>a+Math.abs(v-p.r[i]),0)/Math.max(1,p.r.length-1);let d=0,u=0;try{d=await dl();u=await ul(rtt)}catch(e){say("Speed test failed: "+e.message,"bad");return}
+  Object.assign(body,{rtt_ms:rtt,jitter_ms:jit,loss_pct:100*p.fail/p.n,down_mbps:d,up_mbps:u});out=`Delay ${rtt.toFixed(0)} ms, jitter ${jit.toFixed(0)} ms, down ${d.toFixed(2)} Mbps, up ${u.toFixed(2)} Mbps, failed requests ${(100*p.fail/p.n).toFixed(0)}%, ${body.connection_type}.`}
+ body.bytes_used=Math.round(bytes);bytes=0;const r=await req("/api/field/submit",{method:"POST",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}});
+ if(!r.ok){say("Not saved: "+((await r.json()).detail||r.status),"bad");return}down+=(body.bytes_used||0);say("Saved. "+out+` Data used this session: ${(down/1e6).toFixed(1)} MB.`,"ok");show(body)}
+async function show(b){$("res").hidden=true;if(b.outage)return;try{const r=await req("/api/field/decide",{method:"POST",body:JSON.stringify({rtt_ms:b.rtt_ms,jitter_ms:b.jitter_ms,loss_pct:b.loss_pct,down_mbps:Math.max(b.down_mbps,.1),up_mbps:Math.max(b.up_mbps,.1)}),headers:{"Content-Type":"application/json"}});
+ if(!r.ok){$("rec").hidden=true;return}const d=await r.json();$("rec").hidden=false;$("rec").innerHTML="<b>What NAEF would serve on this network</b><table>"+Object.entries(d).map(([w,c])=>`<tr><td>${w==="W1"?"Crop disease images":w==="W2"?"Keyword spotting":"Text classification"}</td><td><b>${c}</b></td></tr>`).join("")+"</table><p class='m'>C1 full/single, C2 INT8/single, C3 full/batch 8, C4 INT8/batch 8.</p>"}catch(e){}}
+async function flush(final){if(!sessStart)return;const end=new Date().toISOString(),body={city:$("city").value,site_type:$("site").value,operator:$("op").value,started_at:sessStart,ended_at:end,outages:outs.splice(0)};sessStart=end;
+ try{await req("/api/field/session",{method:"POST",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}})}catch(e){outs.unshift(...body.outages)}}
+async function watch(){let fails=0,since=null;while(run){if(busy){await sleep(500);continue}const t0=Date.now();try{const x=await req("/api/field/ping?c="+Math.random(),{timeout:2500});if(!x.ok)throw 0;bytes+=500;if(since){const d=(Date.now()-since)/1000;if(d>=3)outs.push({started_at:new Date(since).toISOString(),duration_s:Math.min(d,86400)});since=null}fails=0}catch(e){fails++;if(fails==1)since=Date.now()-2500;}
+  if(Date.now()-lastFlush>600000){lastFlush=Date.now();flush()}await sleep(Math.max(0,1500-(Date.now()-t0)))}}
+$("one").onclick=async()=>{if(!ready())return;$("one").disabled=true;try{await measure()}catch(e){say("Error: "+e.message,"bad")}$("one").disabled=false};
+$("camp").onclick=async()=>{if(!ready()||run)return;run=true;$("camp").disabled=true;$("stop").disabled=false;sessStart=new Date().toISOString();lastFlush=Date.now();try{wl=await navigator.wakeLock.request("screen")}catch(e){}
+ watch();const cycle=async()=>{if(!run)return;try{await measure()}catch(e){say("Error: "+e.message,"bad")}};await cycle();timer=setInterval(cycle,1800000)};
+$("stop").onclick=async()=>{run=false;clearInterval(timer);if(wl)wl.release();await flush(true);sessStart=null;$("camp").disabled=false;$("stop").disabled=true;say("Campaign stopped and outage log sent.")};
+</script></body></html>
