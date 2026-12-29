@@ -1,7 +1,0 @@
-BEGIN;
-INSERT INTO datasets(name,workload,source_url,licence) VALUES ('NaijaSenti-Hausa','W3','https://github.com/hausanlp/NaijaSenti','CC BY 4.0 (GitHub README) / CC BY-NC-SA 4.0 (HF card); assume non-commercial') ON CONFLICT (name) DO NOTHING;
-INSERT INTO dataset_versions(dataset_id,version,sha256,n_samples) SELECT dataset_id,'5168bd7c7482','5168bd7c7482b0a7e3bfd0990c76dc085453fce565b528f2fb63744cb3a8d196',22152 FROM datasets WHERE name='NaijaSenti-Hausa' ON CONFLICT (dataset_id,version) DO NOTHING;
-INSERT INTO models(name,workload,architecture) VALUES ('w3-embedding-bag','W3','Embedding-bag (hashed bigrams) + linear') ON CONFLICT (name) DO NOTHING;
-INSERT INTO model_versions(model_id,variant,dataset_version_id,engine,file_sha256,accuracy,train_seed) SELECT m.model_id,'full',v.dataset_version_id,'onnxruntime','04830a461b94765651702a180332b0a0b612d8101cc77046a94f0654e0469196',0.70074,1 FROM models m, dataset_versions v JOIN datasets d USING(dataset_id) WHERE m.name='w3-embedding-bag' AND d.name='NaijaSenti-Hausa' AND v.version='5168bd7c7482' ON CONFLICT (model_id,variant,file_sha256) DO NOTHING;
-INSERT INTO model_versions(model_id,variant,dataset_version_id,engine,file_sha256,accuracy,train_seed) SELECT m.model_id,'int8',v.dataset_version_id,'onnxruntime','c46bbea6b05b1059bfac0074d2a8a946f2e492384a7ce919454ac2186e6c8a4c',0.70111,1 FROM models m, dataset_versions v JOIN datasets d USING(dataset_id) WHERE m.name='w3-embedding-bag' AND d.name='NaijaSenti-Hausa' AND v.version='5168bd7c7482' ON CONFLICT (model_id,variant,file_sha256) DO NOTHING;
-COMMIT;
