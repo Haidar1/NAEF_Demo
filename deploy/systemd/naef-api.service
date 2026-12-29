@@ -1,0 +1,14 @@
+[Unit]
+Description=NAEF control plane (API and UI)
+After=network.target
+[Service]
+User=naef
+WorkingDirectory=/opt/naef
+EnvironmentFile=/opt/naef/.env
+ExecStart=/opt/naef/.venv/bin/naef serve-api --host 127.0.0.1 --port 8000
+Restart=on-failure
+KillSignal=SIGTERM
+NoNewPrivileges=true
+ProtectSystem=full
+[Install]
+WantedBy=multi-user.target
