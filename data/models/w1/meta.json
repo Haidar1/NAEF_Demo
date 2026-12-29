@@ -1,0 +1,26 @@
+{
+  "workload": "W1",
+  "provenance": "demo",
+  "note": "random-weight stand-in; accuracy = agreement with full model",
+  "test": {
+    "full": {
+      "accuracy": 1.0
+    },
+    "int8": {
+      "accuracy": 1.0
+    }
+  },
+  "seed": 0,
+  "files": {
+    "full": {
+      "path": "data/models/w1/w1_full.onnx",
+      "sha256": "17e812a33a83b06d55fba2c228460cf47092d6c996ab593d7ad81c0abd3d15c1",
+      "mb": 0.087686
+    },
+    "int8": {
+      "path": "data/models/w1/w1_int8.onnx",
+      "sha256": "7b597946dfaf27e049c9b30c4a5e8fd42c206c26d6ab690302414973003cd0e3",
+      "mb": 0.026802
+    }
+  }
+}
