@@ -10,6 +10,8 @@ COPY data/demo ./data/demo
 RUN pip install --no-cache-dir -e . && useradd -m -u 1000 naef && mkdir -p /app/data && chown -R naef /app
 USER naef
 ENV NAEF_HOME=/app/data
+# Demo mode: no sign-in. Delete this line to require sign-in again.
+ENV NAEF_OPEN=1
 EXPOSE 7860
 # Render supplies PORT; Hugging Face uses 7860
 CMD ["sh", "-c", "exec naef start --public --port ${PORT:-7860}"]
