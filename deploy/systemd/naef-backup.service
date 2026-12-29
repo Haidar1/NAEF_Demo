@@ -1,7 +1,0 @@
-[Unit]
-Description=NAEF nightly database backup
-[Service]
-Type=oneshot
-User=naef
-WorkingDirectory=/opt/naef
-ExecStart=/opt/naef/.venv/bin/naef backup
