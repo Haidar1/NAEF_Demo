@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>NAEF field measurement</title>
+<html lang="en"><head><meta charset="utf-8"><title>Network-Aware Energy-efficient Framework field measurement</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f2f5f6;--card:#fff;--ink:#13242b;--mut:#5a6b73;--line:#d3dde1;--acc:#0b5d68;--bad:#b3261e;--ok:#1b7a3d}
@@ -10,7 +10,7 @@ select,input,button{font:inherit;width:100%;padding:10px;border:1px solid var(--
 button{background:var(--acc);color:var(--card);border:0;font-weight:700;margin-top:10px}button.s{background:none;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}.m{color:var(--mut);font-size:13px}.bad{color:var(--bad)}.ok{color:var(--ok)}table{width:100%;border-collapse:collapse}td{padding:3px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
 </style></head><body><div class="w">
-<h1 style="font-size:22px;margin:6px 0">NAEF field measurement</h1>
+<h1 style="font-size:22px;margin:6px 0">Network-Aware Energy-efficient Framework field measurement</h1>
 <p class="m">Measures your mobile network (delay, jitter, speed, dropped requests, outages) and sends it to the research server. No personal data or content is collected. It uses mobile data: about 1.5 MB per measurement, plus about 40 MB per day if outage watch is on.</p>
 <div class="c"><label for="city">City</label><select id="city"><option value="">Choose…</option><option>Kano</option><option>Abuja</option><option>Lagos</option></select>
 <label for="site">Site</label><select id="site"><option value="dense-urban">Dense urban (busy area)</option><option value="peri-urban">Peri-urban (outskirts)</option></select>
@@ -40,7 +40,7 @@ async function measure_(){say("Measuring… keep this page open.");const p=await
  body.bytes_used=Math.round(bytes);bytes=0;const r=await req("/api/field/submit",{method:"POST",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}});
  if(!r.ok){say("Not saved: "+((await r.json()).detail||r.status),"bad");return}down+=(body.bytes_used||0);say("Saved. "+out+` Data used this session: ${(down/1e6).toFixed(1)} MB.`,"ok");show(body)}
 async function show(b){$("res").hidden=true;if(b.outage)return;try{const r=await req("/api/field/decide",{method:"POST",body:JSON.stringify({rtt_ms:b.rtt_ms,jitter_ms:b.jitter_ms,loss_pct:b.loss_pct,down_mbps:Math.max(b.down_mbps,.1),up_mbps:Math.max(b.up_mbps,.1)}),headers:{"Content-Type":"application/json"}});
- if(!r.ok){$("rec").hidden=true;return}const d=await r.json();$("rec").hidden=false;$("rec").innerHTML="<b>What NAEF would serve on this network</b><table>"+Object.entries(d).map(([w,c])=>`<tr><td>${w==="W1"?"Crop disease images":w==="W2"?"Keyword spotting":"Text classification"}</td><td><b>${c}</b></td></tr>`).join("")+"</table><p class='m'>C1 full/single, C2 INT8/single, C3 full/batch 8, C4 INT8/batch 8.</p>"}catch(e){}}
+ if(!r.ok){$("rec").hidden=true;return}const d=await r.json();$("rec").hidden=false;$("rec").innerHTML="<b>What Network-Aware Energy-efficient Framework would serve on this network</b><table>"+Object.entries(d).map(([w,c])=>`<tr><td>${w==="W1"?"Crop disease images":w==="W2"?"Keyword spotting":"Text classification"}</td><td><b>${c}</b></td></tr>`).join("")+"</table><p class='m'>C1 full/single, C2 INT8/single, C3 full/batch 8, C4 INT8/batch 8.</p>"}catch(e){}}
 async function flush(final){if(!sessStart)return;const end=new Date().toISOString(),body={city:$("city").value,site_type:$("site").value,operator:$("op").value,started_at:sessStart,ended_at:end,outages:outs.splice(0)};sessStart=end;
  try{await req("/api/field/session",{method:"POST",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}})}catch(e){outs.unshift(...body.outages)}}
 async function watch(){let fails=0,since=null;while(run){if(busy){await sleep(500);continue}const t0=Date.now();try{const x=await req("/api/field/ping?c="+Math.random(),{timeout:2500});if(!x.ok)throw 0;bytes+=500;if(since){const d=(Date.now()-since)/1000;if(d>=3)outs.push({started_at:new Date(since).toISOString(),duration_s:Math.min(d,86400)});since=null}fails=0}catch(e){fails++;if(fails==1)since=Date.now()-2500;}

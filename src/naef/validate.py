@@ -1,5 +1,5 @@
-"""NAEF validation (proposal 3.1.8): held-out replicates, leave-one-profile-out, dynamic scenario.
-Strategies: default C1, best single fixed, NAEF (selection rule), NAEF (decision tree), oracle (offline, from measured data).
+"""Network-Aware Energy-efficient Framework validation (proposal 3.1.8): held-out replicates, leave-one-profile-out, dynamic scenario.
+Strategies: default C1, best single fixed, Network-Aware Energy-efficient Framework (selection rule), Network-Aware Energy-efficient Framework (decision tree), oracle (offline, from measured data).
 Energy regret = extra energy per inference of the chosen configuration over the oracle in the same condition.
 Outcomes of a chosen configuration are the PAIRED fixed-run measurements (same inputs, seeds and link noise)."""
 import json

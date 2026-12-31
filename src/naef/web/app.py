@@ -1,4 +1,4 @@
-"""NAEF control plane: REST API with login, role-based access, audit log, and the single-page UI."""
+"""Network-Aware Energy-efficient Framework control plane: REST API with login, role-based access, audit log, and the single-page UI."""
 import json, os, threading, time
 from typing import Literal, Optional
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -50,7 +50,7 @@ def create_app(home="data", models_dir=None, profiles_path="config/profiles.json
     models_dir = models_dir or os.path.join(home, "models"); db.set_setting("profiles_path", profiles_path)
     samples_path = samples_path or os.path.join(home, "sample_field_samples.csv")
     S = {"ctx": None, "thread": None, "stop": None, "running": None, "busy": {}}
-    app = FastAPI(title="NAEF", version="1.0.0")
+    app = FastAPI(title="Network-Aware Energy-efficient Framework", version="1.0.0")
 
     def ctx():
         if S["ctx"] is None:
@@ -208,7 +208,7 @@ def create_app(home="data", models_dir=None, profiles_path="config/profiles.json
         c = ctx()
         if c.naef is None:
             last = db.one("SELECT experiment_id FROM experiments WHERE status='completed' ORDER BY experiment_id DESC LIMIT 1")
-            if not last: raise HTTPException(409, "no completed experiment to fit NAEF from: run the autopilot on the Home page first")
+            if not last: raise HTTPException(409, "no completed experiment to fit Network-Aware Energy-efficient Framework from: run the autopilot on the Home page first")
             Orchestrator(db, c).fit_naef(last["experiment_id"])
         return c
 

@@ -65,7 +65,7 @@ def cmd_serve_model(a):
     uvicorn.run(create_app(os.path.join(a.home, "models")), host=a.host, port=a.port)
 
 def cmd_init(a):
-    _setup(a); print("NAEF initialised: database, models, profiles ready in", a.home)
+    _setup(a); print("Network-Aware Energy-efficient Framework initialised: database, models, profiles ready in", a.home)
 
 def cmd_probe(a):
     """Field probe loop (Phase One). Refuses to run unless NAEF_ALLOW_MOBILE_DATA=true; honours a daily data cap."""

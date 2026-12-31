@@ -1,4 +1,4 @@
-"""NAEF: predict energy / response time / wall time per configuration from the network state and workload,
+"""Network-Aware Energy-efficient Framework: predict energy / response time / wall time per configuration from the network state and workload,
 drop infeasible configurations, choose by priority, with hysteresis and a distilled decision tree.
 The decision is applied to serving by the caller (runner / client); this module never just "displays" it."""
 import math, time

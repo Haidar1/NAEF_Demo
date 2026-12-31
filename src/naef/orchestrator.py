@@ -1,5 +1,5 @@
 """Experiment orchestration: scheduling, randomised order, warm-up, failure detection, retry, exclusion, resume,
-approval gate, phase sequencing (fixed -> fit NAEF -> NAEF -> dynamic)."""
+approval gate, phase sequencing (fixed -> fit Network-Aware Energy-efficient Framework -> Network-Aware Energy-efficient Framework -> dynamic)."""
 import json, math, os, threading
 from datetime import datetime, timezone
 import numpy as np
@@ -63,7 +63,7 @@ class Orchestrator:
         exp = self.db.one("SELECT * FROM experiments WHERE experiment_id=?", (eid,)); ntrain = round(exp["replicates"] * 2 / 3)
         rows = self.db.q("""SELECT r.workload,r.config,r.profile_id,r.replicate,s.n_inf,s.e_occ_j,s.rt_mean_ms,s.wall_s,s.extra FROM runs r JOIN results s USING(run_id)
                             WHERE r.experiment_id=? AND r.phase='fixed' AND r.status='completed' AND r.replicate<=?""", (eid, ntrain))
-        if not rows: raise RuntimeError("no completed fixed runs to fit NAEF on")
+        if not rows: raise RuntimeError("no completed fixed runs to fit Network-Aware Energy-efficient Framework on")
         data = [{"workload": r["workload"], "config": r["config"], "feats": json.loads(r["extra"])["feats"], "e_occ": r["e_occ_j"],
                  "rt": r["rt_mean_ms"], "wall": r["wall_s"] / r["n_inf"]} for r in rows]
         acc = {w: {"full": self.ctx.engine.model_accuracy(w, "full"), "int8": self.ctx.engine.model_accuracy(w, "int8")} for w in ("W1", "W2", "W3")}

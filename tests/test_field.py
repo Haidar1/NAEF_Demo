@@ -77,7 +77,7 @@ def test_submit_validation_and_duplicates(app):
 
 def test_pages_and_auth(app):
     c, db, H, prof = app
-    assert "NAEF field measurement" in c.get("/field").text and "X-Field-Token" in c.get("/field").text
+    assert "Network-Aware Energy-efficient Framework field measurement" in c.get("/field").text and "X-Field-Token" in c.get("/field").text
     assert c.get("/api/field/coverage").status_code == 401 and c.get("/api/checklist").status_code == 401
     ck = c.get("/api/checklist", headers=H).json(); assert not ck["thesis_ready"] and "DEMO" in ck["headline"] and len(ck["items"]) == 7
 

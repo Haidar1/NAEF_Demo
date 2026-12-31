@@ -101,7 +101,7 @@ def import_csv_text(db, text, method="pi", provenance="measured"):
             t = datetime.fromisoformat(r["sampled_at"])
             db.x("INSERT INTO field_samples(city,site_type,operator,connection_type,sampled_at,is_peak,rtt_ms,jitter_ms,loss_pct,down_mbps,up_mbps,outage,outage_s,bytes_used,method,provenance) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                  (r["city"], r.get("site_type") or "dense-urban", r.get("operator") or "unknown", r.get("connection_type") or "4G", r["sampled_at"], int(is_peak(t if t.tzinfo else t.replace(tzinfo=timezone.utc))),
-                  f("rtt_ms"), f("jitter_ms"), f("loss_pct"), f("down_mbps"), f("up_mbps"), int(r.get("outage") in ("True", "1", "true")), f("outage_s"), int(float(r.get("bytes_used") or 0)), method, provenance)); n += 1
+                  f("rtt_ms"), f("jitter_ms"), f("loss_pct"), f("down_mbps"), f("up_mbps"), int(r.get("outage") in ("True", "1", "true")), f("outage_s"), int(float(r.get("bytes_used") or 0)), method, "demo" if (r.get("provenance") or "").strip().lower() in ("demo","simulated","synthetic") else provenance)); n += 1
         except Exception: bad += 1
     return n, bad
 

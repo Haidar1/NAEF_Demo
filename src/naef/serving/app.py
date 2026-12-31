@@ -12,7 +12,7 @@ class Infer(BaseModel):
     dtype: Literal["float32", "int64"]; shape: list[int] = Field(min_length=1, max_length=4); data: str = Field(max_length=40_000_000)
 
 def create_app(models_dir=None):
-    eng = Engine(models_dir or os.environ.get("NAEF_MODELS_DIR", "data/models")); smp = Sampler(); app = FastAPI(title="NAEF serving node")
+    eng = Engine(models_dir or os.environ.get("NAEF_MODELS_DIR", "data/models")); smp = Sampler(); app = FastAPI(title="Network-Aware Energy-efficient Framework serving node")
     token = os.environ.get("NAEF_SERVE_TOKEN", "")
     def auth(req: Request):
         if token and req.headers.get("authorization") != f"Bearer {token}": raise HTTPException(401, "bad token")

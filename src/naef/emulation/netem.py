@@ -111,7 +111,7 @@ def run_commands(cmds, dry_run=True, runner=None):
     return list(cmds)
 
 def main():
-    ap = argparse.ArgumentParser(description="Show or apply a NAEF network profile")
+    ap = argparse.ArgumentParser(description="Show or apply a Network-Aware Energy-efficient Framework network profile")
     ap.add_argument("--profiles", default="config/profiles.json")
     ap.add_argument("--profile", required=True)
     ap.add_argument("--iface", default="eth0")

@@ -1,6 +1,6 @@
 """Experimental design generator (proposal 3.1.1, 3.1.6, 3.1.8).
 
-Produces the 1,800 fixed-config runs, 450 NAEF runs and 120 dynamic runs.
+Produces the 1,800 fixed-config runs, 450 Network-Aware Energy-efficient Framework runs and 120 dynamic runs.
 Replicate k of a (workload, profile) cell shares one seed across all
 configurations so configurations are paired within a replicate.
 Execution order is randomised with a recorded seed.
@@ -36,7 +36,7 @@ def naef_runs(master: int, reps: int = REPLICATES):
     for w, p, k in product(Workload, Profile, range(1, reps + 1)):
         rows.append({
             "run_id": _run_id("N", w.value, p.value, k),
-            "phase": "naef", "workload": w.value, "config": "NAEF",
+            "phase": "naef", "workload": w.value, "config": "Network-Aware Energy-efficient Framework",
             "profile": p.value, "replicate": k,
             "seed": _seed(master, w.value, p.value, k),
             "split": _split(k, reps),
@@ -66,7 +66,7 @@ def full_design(master: int, replicates: int = REPLICATES, dyn: int = DYNAMIC_RE
     return rows
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate the NAEF run manifest")
+    ap = argparse.ArgumentParser(description="Generate the Network-Aware Energy-efficient Framework run manifest")
     ap.add_argument("--master-seed", type=int, default=20261217)
     ap.add_argument("--out", default="data/design.csv")
     a = ap.parse_args()

@@ -1,4 +1,4 @@
-"""Fixed factors of the NAEF experiment (proposal Table 3.2, 3.3)."""
+"""Fixed factors of the Network-Aware Energy-efficient Framework experiment (proposal Table 3.2, 3.3)."""
 from enum import Enum
 
 class Workload(str, Enum):
@@ -28,7 +28,7 @@ class Profile(str, Enum):
 
 class Strategy(str, Enum):
     """Four live strategies of Table 3.6 (oracle is offline). Open question Q-D1:
-    the text also says the better NAEF version is used; default here keeps both."""
+    the text also says the better Network-Aware Energy-efficient Framework version is used; default here keeps both."""
     DEFAULT_C1 = "default_c1"
     BEST_SINGLE = "best_single"
     NAEF_RULE = "naef_rule"

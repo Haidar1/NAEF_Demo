@@ -86,7 +86,7 @@ def web(assets, tmp_path):
 def test_auth_required_and_headers(web):
     c, db, login = web
     assert c.get("/api/overview").status_code == 401 and c.get("/api/health").status_code == 200
-    r = c.get("/"); assert "NAEF" in r.text and r.headers["x-frame-options"] == "DENY" and "default-src 'self'" in r.headers["content-security-policy"]
+    r = c.get("/"); assert "Network-Aware Energy-efficient Framework" in r.text and r.headers["x-frame-options"] == "DENY" and "default-src 'self'" in r.headers["content-security-policy"]
 
 def test_rbac_and_audit(web):
     c, db, login = web; adm = login("admin", "adminpassword1")
