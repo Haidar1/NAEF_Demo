@@ -7,7 +7,7 @@ COPY scripts ./scripts
 COPY db ./db
 COPY data/models ./data/models
 COPY data/demo ./data/demo
-RUN pip install --no-cache-dir -e . && useradd -m -u 1000 naef && mkdir -p /app/data && chown -R naef /app
+RUN pip install --no-cache-dir -e . "psycopg[binary]>=3.2" && useradd -m -u 1000 naef && mkdir -p /app/data && chown -R naef /app
 USER naef
 ENV NAEF_HOME=/app/data
 # Demo mode: no sign-in. Delete this line to require sign-in again.
