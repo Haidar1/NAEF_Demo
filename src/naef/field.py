@@ -27,7 +27,7 @@ def use_bytes(db, tid, nbytes):
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d"); cap = targets(db)["daily_cap_mb"] * 1_000_000
     row = db.one("SELECT bytes FROM field_usage WHERE token_id=? AND day=?", (tid, day)); used = row["bytes"] if row else 0
     if used + nbytes > cap: raise PermissionError("daily data budget for this phone is used up")
-    db.x("INSERT INTO field_usage(token_id,day,bytes) VALUES(?,?,?) ON CONFLICT(token_id,day) DO UPDATE SET bytes=bytes+excluded.bytes", (tid, day, nbytes))
+    db.x("INSERT INTO field_usage(token_id,day,bytes) VALUES(?,?,?) ON CONFLICT(token_id,day) DO UPDATE SET bytes=field_usage.bytes+excluded.bytes", (tid, day, nbytes))
     return used + nbytes
 
 # ---------- storing ----------
@@ -48,7 +48,7 @@ def add_session(db, tid, d):
 def coverage(db):
     T = targets(db); out = {}
     for c in CITIES:
-        r = db.q("SELECT operator,site_type,is_peak,outage,connection_type,substr(sampled_at,1,10) day FROM field_samples WHERE city=? AND provenance!='demo'", (c,))
+        r = db.q("SELECT operator,site_type,is_peak,outage,connection_type,substr(sampled_at,1,10) AS day FROM field_samples WHERE city=? AND provenance!='demo'", (c,))
         n = len(r); peak = sum(x["is_peak"] for x in r); ops = sorted({x["operator"] for x in r}); sites = sorted({x["site_type"] for x in r}); days = len({x["day"] for x in r})
         demo = db.one("SELECT COUNT(*) n FROM field_samples WHERE city=? AND provenance='demo'", (c,))["n"]
         hrs = db.one("SELECT COALESCE(SUM((julianday(ended_at)-julianday(started_at))*24),0) h FROM field_sessions WHERE city=?", (c,))["h"]
