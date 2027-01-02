@@ -85,4 +85,22 @@ async admin(){if(ROLE!="administrator"){$("#app").innerHTML="<p>Administrator ro
  $("#tc").onclick=async()=>{await api("/admin/settings/allow_cloud_runs?v="+!o.allow_cloud_runs,"PUT");go("admin")};$("#bk").onclick=async()=>alert((await api("/admin/backup","POST")).path);
  $("#cs").onclick=async()=>{try{const s=$("#cb").value.trim().split("\n").map(l=>l.trim().split(/[ ,]+/).map(Number));const r=await api("/admin/calibration","POST",{samples:s});$("#cm").textContent=`P_idle ${f(r.p_idle)} W, P_busy ${f(r.p_busy)} W, R² ${f(r.r2)}`}catch(e){$("#cm").textContent=e.message}}}};
 start();
+</script><script>
+(()=>{const L={d_workload:"Task",d_rtt_ms:"Network delay (ms)",d_jitter_ms:"Delay variation (ms)",d_loss_pct:"Lost packets (%)",d_down_mbps:"Download speed (Mbps)",d_up_mbps:"Upload speed (Mbps)",d_priority:"What matters most",d_method:"Decision method"};
+const PRE={"Good 4G":[60,10,.2,12,5],"Poor network":[300,80,5,1,.4],"3G":[180,40,2,2,.8]};
+const save=(name,url)=>{const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()};
+const csv=(name,rows)=>save(name,URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/^[=+@]/,"'$&").replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"})));
+const btn=(t,f)=>{const b=document.createElement("button");b.className="s";b.textContent=t;b.style.margin="6px 8px 6px 0";b.onclick=f;return b};
+function png(svg,name){const s=svg.cloneNode(true),v=s.viewBox.baseVal;s.setAttribute("xmlns","http://www.w3.org/2000/svg");s.setAttribute("width",v.width*4);s.setAttribute("height",v.height*4);s.setAttribute("style","font-family:sans-serif;font-size:11px");
+ const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=v.width*4;c.height=v.height*4;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0);save(name+".png",c.toDataURL())};i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s))}
+function run(){const app=document.querySelector("#app");
+ for(const id in L){const l=app.querySelector(`label[for="${id}"]`);if(l&&l.textContent!=L[id])l.textContent=L[id]}
+ const dd=app.querySelector("#dd");if(dd&&!app.querySelector("#pre")){const w=document.createElement("div");w.id="pre";for(const n in PRE)w.appendChild(btn(n,()=>{["rtt_ms","jitter_ms","loss_pct","down_mbps","up_mbps"].forEach((k,j)=>document.querySelector("#d_"+k).value=PRE[n][j]);dd.click()}));dd.closest(".card").appendChild(w)}
+ app.querySelectorAll("table").forEach(t=>{const h=t.querySelector("th");if(h&&h.textContent=="Strategy"){t.remove();return}if(!t.dataset.dl){t.dataset.dl=1;(t.closest(".tw")||t).before(btn("Download table (CSV)",()=>csv("table.csv",[...t.rows].map(r=>[...r.cells].map(c=>c.textContent)))))}});
+ app.querySelectorAll("#ch svg").forEach(s=>{if(!s.dataset.dl){s.dataset.dl=1;s.after(btn("Download PNG",()=>png(s,s.getAttribute("aria-label"))))}});
+ const ch=app.querySelector("#ch");if(ch&&ch.querySelector("svg")&&!ch.querySelector("#all"))
+  {const b=btn("Download all chart data (CSV)",async()=>{const d=await api("/analytics/cells?experiment_id="+EXP),k=Object.keys(d[0]);csv("results.csv",[k,...d.map(x=>k.map(n=>x[n]))])});b.id="all";ch.prepend(b)}
+ const sx=app.querySelector("#sx"),b=sx?[...sx.querySelectorAll("b")].map(x=>x.textContent):[];
+ if(b.length>=7&&!sx.querySelector("#plain")){const p=document.createElement("p");p.id="plain";p.textContent=`In simple terms: the choices made by the Network-Aware Energy-efficient Framework were on average ${b[3]} away from the best possible choice. The best single fixed setting was ${b[4]} away and the default setting ${b[5]} away (lower is better). Deciding took ${b[6]} of the response time.`;sx.querySelector("h2").after(p)}}
+new MutationObserver(run).observe(document.querySelector("#app"),{childList:true,subtree:true})})();
 </script></body></html>
